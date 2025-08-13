@@ -36,6 +36,34 @@ def test_add_new_user(setup_database, connection):
     user = cursor.fetchone()
     assert user, "Pengguna harus ditambahkan ke database."
 
+def test_add_existing_user(setup_database):
+    """Menguji percobaan menambahkan pengguna dengan nama pengguna yang sudah ada."""
+    add_user('testuser', 'testuser@example.com', 'password123')
+    respons = add_user('testuser', 'testuser@example.com', 'password123')
+    assert not respons, 'Pengguna dengan username yang sudah ada tidak bisa disimpan'
+
+def test_authenticate_user_success(setup_database):
+    """Menguji autentikasi pengguna yang berhasil."""
+    add_user('testauth', 'testauth@example.com', 'password123')
+    assert authenticate_user('testauth', 'password123') == True
+
+def test_authenticate_nonexistent_user(setup_database):
+    """Menguji autentikasi pengguna yang tidak ada."""
+    assert authenticate_user('nonexistentuser', 'password') == False
+
+def test_authenticate_user_wrong_password(setup_database):
+    """Menguji autentikasi dengan password yang salah."""
+    add_user('wrongpass', 'wrongpass@example.com', 'password123')
+    assert authenticate_user('wrongpass', 'wrongpassword') == False
+
+def test_display_users(setup_database, capsys):
+    """Menguji tampilan daftar pengguna yang benar."""
+    add_user('displaytest', 'displaytest@example.com', 'password123')
+    display_users()
+    captured = capsys.readouterr()
+    assert 'displaytest' in captured.out, "Fungsi tampilan seharusnya menampilkan username pengguna."
+    assert 'password123' not in captured.out, "Password seharusnya tidak ditampilkan."
+
 # Berikut adalah pengujian yang bisa ditulis:
 """
 Menguji percobaan menambahkan pengguna dengan nama pengguna yang sudah ada.
